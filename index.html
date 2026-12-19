@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6">
+  <title>Forme — Cosmetics Rating</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page">
+    <nav class="topbar">
+      <a class="brand" href="/" aria-label="Forme home">
+        <span class="brand-mark">f.</span>
+        <span>forme<span class="brand-dot">.</span></span>
+      </a>
+      <div class="nav-right">
+        <span class="status-dot"></span>
+        <span>ANN MODEL <b>LIVE</b></span>
+      </div>
+    </nav>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow"><span></span> INTELLIGENT BEAUTY ANALYTICS</div>
+        <h1>Know your product's<br><em>potential.</em></h1>
+        <p class="intro-copy">A simple way to estimate a cosmetics product rating. Add a few product details and let our neural network do the analysis.</p>
+      </section>
+
+      <section class="workspace">
+        <div class="form-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="step-label">PRODUCT DETAILS <span>01 / 02</span></div>
+              <h2>Build your profile</h2>
+              <p>Enter the product information below.</p>
+            </div>
+            <div class="heading-icon">✳</div>
+          </div>
+
+          <form method="POST" novalidate>
+            <div class="field">
+              <label for="category">Product category <span class="required">*</span></label>
+              <div class="select-wrap">
+                <select id="category" name="category" required>
+                  <option value="">Select a category</option>
+                  {% for c in categories %}
+                  <option value="{{ c }}" {% if submitted.get('category') == c %}selected{% endif %}>{{ c }}</option>
+                  {% endfor %}
+                </select>
+                <span class="select-chevron">⌄</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="price">Product price <span class="required">*</span></label>
+              <div class="input-wrap">
+                <span class="currency">$</span>
+                <input id="price" name="price" type="number" min="0" max="10000" step="0.01"
+                       value="{{ submitted.get('price','') }}" placeholder="e.g. 35.50" required>
+              </div>
+              <small class="helper">Enter the price in the dataset's currency.</small>
+            </div>
+
+            <div class="field skin-field">
+              <div class="label-row">
+                <label>Suitable skin types <span class="required">*</span></label>
+                <span class="multi-note">SELECT ALL THAT APPLY</span>
+              </div>
+              <div class="skin-grid">
+                {% for key, label in [('Combination','Combination'),('Dry','Dry'),('Normal','Normal'),('Oily','Oily'),('Sensitive','Sensitive')] %}
+                <label class="skin-option">
+                  <input type="checkbox" name="{{ key }}" {% if submitted.get(key) == 'on' %}checked{% endif %}>
+                  <span class="custom-check"></span>
+                  <span>{{ label }}</span>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+
+            {% if error %}
+              <div class="alert" role="alert"><span>!</span>{{ error }}</div>
+            {% endif %}
+
+            <button class="submit-button" type="submit">
+              <span>Generate prediction</span>
+              <span class="button-arrow">↗</span>
+            </button>
+            <p class="secure-note"><span>✦</span> Processed locally by your trained ANN model</p>
+          </form>
+        </div>
+
+        <aside class="insight-panel">
+          <div class="insight-top">
+            <span class="insight-kicker">YOUR ANALYSIS</span>
+            <span class="sparkle">✳</span>
+          </div>
+          {% if prediction is not none %}
+            <div class="result-state">
+              <div class="result-caption">PREDICTED PRODUCT RATING</div>
+              <div class="score">{{ "%.2f"|format(prediction) }}<small>/5</small></div>
+              <div class="score-line"><span style="width: {{ (prediction / 5 * 100)|round(1) }}%"></span></div>
+              <p class="result-description">Your ANN model estimates this product's rating based on the details provided.</p>
+              <div class="result-tag"><span></span> Prediction generated</div>
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <div class="orbit orbit-one"></div>
+              <div class="orbit orbit-two"></div>
+              <div class="empty-symbol">✳</div>
+              <h3>Your result<br>starts here.</h3>
+              <p>Complete the product details to see its estimated rating.</p>
+            </div>
+          {% endif %}
+          <div class="insight-footer">
+            <div class="mini-icon">↗</div>
+            <div><b>Powered by an ANN</b><span>Artificial Neural Network · Regression</span></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="how-it-works">
+        <div class="how-title">A clearer way to evaluate</div>
+        <div class="how-items">
+          <div><span>01</span><b>Enter details</b><p>Share basic product attributes.</p></div>
+          <div><span>02</span><b>Model analysis</b><p>Your inputs are preprocessed consistently.</p></div>
+          <div><span>03</span><b>Get an estimate</b><p>View the ANN's predicted rating.</p></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>FORME. <i>ACADEMIC PROJECT</i></span>
+      <span>Predictions are estimates for educational purposes only.</span>
+    </footer>
+  </div>
+</body>
+</html>

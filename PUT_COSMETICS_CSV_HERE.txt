@@ -1,0 +1,1 @@
+If automatic download is unavailable, download cosmetics.csv from the Kaggle dataset and put it in this folder.
